@@ -1,0 +1,38 @@
+PASS T01 add customer
+PASS T02 empty name
+PASS T03 debt 50000
+PASS T04 payment 20000
+PASS T05 reject 40000 payment
+PASS T06 invalid amounts
+PASS T07 reopen persisted data
+PASS T08 search
+PASS T09 correction retained and duplicate rejected
+PASS FR08 password setup and change
+PASS T10 restore valid backup and safety copy
+PASS T11 corrupted backup rejected
+PASS FR06 totals reconcile
+PASS due dates FIFO and reversal
+PASS FR09 archive only settled account
+PASS edit customer and shop
+PASS backdated payment cannot create negative historical balance
+PASS atomic commit on simulated save failure
+  search ms: 4
+PASS NFR05 search 1000 customers
+PASS DB20 closed database reopen via Store.open
+PASS DB21 migrate original snapshot to relational storage
+PASS DB22 database foreign key rejects orphan
+TOTAL PASS 22 / 22 | backend: HSQLDB
+PASS V3-01 first-run protection choice
+PASS V3-02 optional PIN activation and validation
+PASS V3-03 PIN change requires current PIN
+PASS V3-04 disable requires PIN and persists
+PASS V3-05 create and list independent notebooks
+PASS V3-06 same names and IDs isolated
+PASS V3-07 customer deletion protects outstanding debts
+PASS V3-08 empty account is actually deleted
+PASS V3-09 settled account with history archived
+PASS V3-10 notebook rename and backup scope
+PASS V3-11 reopening retains notebook data
+PASS V3-12 delete notebook moves it to recovery
+PASS V3-13 import backup creates a separate notebook
+TOTAL V3 PASS 13 / 13

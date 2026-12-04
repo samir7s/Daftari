@@ -1,0 +1,75 @@
+name: Build Daftari for Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure JDK 21 and WiX 3
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path "$env:JAVA_HOME_21_X64\bin\jpackage.exe")) { throw 'JDK 21 not found' }
+          "JAVA_HOME=$env:JAVA_HOME_21_X64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$env:JAVA_HOME_21_X64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $wix = Join-Path ${env:ProgramFiles(x86)} 'WiX Toolset v3.14\bin'
+          if (!(Test-Path "$wix\candle.exe")) {
+            $wix = (Get-ChildItem -Path ${env:ProgramFiles(x86)} -Directory -Filter 'WiX Toolset v3*' | ForEach-Object { Join-Path $_.FullName 'bin' } | Where-Object { Test-Path "$_\candle.exe" } | Select-Object -First 1)
+          }
+          if (!$wix) { throw 'WiX 3 not found' }
+          $wix | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compile and test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build/classes,build/test-classes | Out-Null
+          $sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | ForEach-Object FullName)
+          & "$env:JAVA_HOME\bin\javac.exe" --release 17 -encoding UTF-8 -d build/classes @sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:JAVA_HOME\bin\jar.exe" --create --file dist/Daftar.jar --manifest manifest.mf -C build/classes .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tests = @(Get-ChildItem src/test/java -Recurse -Filter *.java | ForEach-Object FullName)
+          & "$env:JAVA_HOME\bin\javac.exe" --release 17 -encoding UTF-8 -cp build/classes -d build/test-classes @tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $cp = 'build/classes;build/test-classes;dist/lib/hsqldb.jar'
+          & "$env:JAVA_HOME\bin\java.exe" -cp $cp daftar.SelfTest --hsql
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:JAVA_HOME\bin\java.exe" -cp $cp daftar.UpgradeTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package Windows installer with bundled Java
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & "$env:JAVA_HOME\bin\jpackage.exe" --type exe --name Daftari --app-version 3.1.0 --vendor Daftari --input dist --main-jar Daftar.jar --main-class daftar.App --dest installer --win-per-user-install --win-menu --win-shortcut --win-dir-chooser --win-upgrade-uuid 77b156e7-6572-45c6-a6ee-c3b14b2aad20
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-ChildItem installer -Filter '*.exe' | Select-Object -First 1
+          if (!$exe) { throw 'Installer missing' }
+          Rename-Item $exe.FullName 'Daftari-Setup-3.1.0-x64.exe'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daftari-Windows-x64
+          path: installer/Daftari-Setup-3.1.0-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Daftari-Windows-x64
+          path: release
+      - name: Publish installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/*.exe --repo "$GITHUB_REPOSITORY" --generate-notes

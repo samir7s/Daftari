@@ -1,0 +1,15 @@
+/build/
+/installer/
+/dist/*.jar
+/data/
+*.lock
+*.backup
+*.sqlite
+*.sqlite-*
+*.lck
+*.log
+*.script
+*.properties
+*.data
+*.tmp
+/nbproject/private/

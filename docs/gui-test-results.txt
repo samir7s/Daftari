@@ -1,0 +1,5 @@
+GUI PASS welcome -> create PIN
+GUI PASS login
+GUI PASS main search button filters customers
+GUI PASS switch notebook through combo
+GUI TOTAL PASS 4/4

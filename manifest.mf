@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: daftar.App
+Class-Path: lib/hsqldb.jar
+
