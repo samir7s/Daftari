@@ -33,6 +33,7 @@ jobs:
           $sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | ForEach-Object FullName)
           & "$env:JAVA_HOME\bin\javac.exe" --release 17 -encoding UTF-8 -d build/classes @sources
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Path src/main/resources/* -Destination build/classes -Recurse -Force
           & "$env:JAVA_HOME\bin\jar.exe" --create --file dist/Daftar.jar --manifest manifest.mf -C build/classes .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $tests = @(Get-ChildItem src/test/java -Recurse -Filter *.java | ForEach-Object FullName)
@@ -47,15 +48,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          & "$env:JAVA_HOME\bin\jpackage.exe" --type exe --name Daftari --app-version 3.1.0 --vendor Daftari --input dist --main-jar Daftar.jar --main-class daftar.App --dest installer --win-per-user-install --win-menu --win-shortcut --win-dir-chooser --win-upgrade-uuid 77b156e7-6572-45c6-a6ee-c3b14b2aad20
+          & "$env:JAVA_HOME\bin\jpackage.exe" --type exe --name Daftari --app-version 3.1.1 --vendor Daftari --icon assets/daftari.ico --input dist --main-jar Daftar.jar --main-class daftar.App --dest installer --win-per-user-install --win-menu --win-shortcut --win-dir-chooser --win-upgrade-uuid 77b156e7-6572-45c6-a6ee-c3b14b2aad20
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = Get-ChildItem installer -Filter '*.exe' | Select-Object -First 1
           if (!$exe) { throw 'Installer missing' }
-          Rename-Item $exe.FullName 'Daftari-Setup-3.1.0-x64.exe'
+          Rename-Item $exe.FullName 'Daftari-Setup-3.1.1-x64.exe'
       - uses: actions/upload-artifact@v4
         with:
           name: Daftari-Windows-x64
-          path: installer/Daftari-Setup-3.1.0-x64.exe
+          path: installer/Daftari-Setup-3.1.1-x64.exe
           if-no-files-found: error
           retention-days: 14
   release:
