@@ -30,12 +30,10 @@ Copy-Item -Path "$PSScriptRoot\payload\*" -Destination "$image\app" -Recurse -Fo
 $modules = 'java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.internal.jvmstat,jdk.attach,jdk.charsets,jdk.internal.opt,jdk.zipfs,jdk.compiler,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.internal.ed,jdk.editpad,jdk.httpserver,jdk.incubator.vector,jdk.internal.le,jdk.jartool,jdk.javadoc,jdk.management,jdk.management.agent,jdk.jconsole,jdk.jdeps,jdk.jdwp.agent,jdk.jdi,jdk.jfr,jdk.jlink,jdk.jpackage,jdk.jshell,jdk.jsobject,jdk.jstatd,jdk.localedata,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.sctp,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom'
 Run-Checked $jlink @('--module-path', (Join-Path $jdk 'jmods'), '--add-modules', $modules, '--strip-debug', '--no-header-files', '--no-man-pages', '--compress=2', '--output', "$image\runtime")
 Run-Checked "$image\runtime\bin\java.exe" @('-version')
-Add-Type -AssemblyName System.Drawing
-$icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Join-Path $PSScriptRoot 'assets\icon-source.exe'))
-if ($null -eq $icon) { throw 'Unable to extract application icon.' }
+$sourceIcon = Join-Path $PSScriptRoot '..\..\assets\daftari.ico'
+if (-not (Test-Path -LiteralPath $sourceIcon -PathType Leaf)) { throw 'Missing assets/daftari.ico in repository root.' }
 $iconPath = Join-Path $build 'Daftari.ico'
-$stream = [System.IO.File]::Create($iconPath)
-try { $icon.Save($stream) } finally { $stream.Dispose(); $icon.Dispose() }
+Copy-Item -LiteralPath $sourceIcon -Destination $iconPath -Force
 Run-Checked $csc @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/reference:System.Windows.Forms.dll', "/win32icon:$iconPath", "/out:$image\Daftari.exe", (Join-Path $PSScriptRoot 'Launcher.cs'))
 Run-Checked $iscc @((Join-Path $PSScriptRoot 'Daftari.iss'))
 Write-Host "Installer: $PSScriptRoot\output\Daftari-Setup-3.1.3-x64.exe" -ForegroundColor Green
