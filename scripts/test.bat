@@ -8,4 +8,7 @@ if errorlevel 1 (pause & exit /b 1)
 java -cp "build\classes;build\test-classes;dist\lib\hsqldb.jar" daftar.SelfTest --hsql
 if errorlevel 1 (pause & exit /b 1)
 java -cp "build\classes;build\test-classes;dist\lib\hsqldb.jar" daftar.UpgradeTest
+if errorlevel 1 (pause & exit /b 1)
+java -cp "build\classes;build\test-classes;dist\lib\hsqldb.jar" daftar.DueRangeTest
+if errorlevel 1 (pause & exit /b 1)
 pause

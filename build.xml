@@ -10,13 +10,16 @@
     <jar destfile="dist/Daftar.jar" manifest="manifest.mf" basedir="build/classes"/>
   </target>
   <target name="run" depends="jar">
-    <java jar="dist/Daftar.jar" fork="true" failonerror="true"/>
+    <java jar="dist/Daftar.jar" fork="true" failonerror="true"><jvmarg value="-Ddaftar.dir=${basedir}/study-data"/></java>
   </target>
+  <target name="rebuild" depends="clean,jar"/>
+  <target name="run-demo" depends="jar"><java jar="dist/Daftar.jar" fork="true" failonerror="true"><jvmarg value="-Ddaftar.dir=${basedir}/study-demo-data"/><arg value="--demo"/></java></target>
   <target name="clean"><delete dir="build"/><delete file="dist/Daftar.jar"/></target>
   <target name="test" depends="compile">
     <mkdir dir="build/test-classes"/>
     <javac srcdir="src/test/java" destdir="build/test-classes" release="17" encoding="UTF-8" includeantruntime="false" classpath="build/classes"/>
     <java classname="daftar.SelfTest" fork="true" failonerror="true"><classpath><pathelement location="build/classes"/><pathelement location="build/test-classes"/><pathelement location="dist/lib/hsqldb.jar"/></classpath><arg value="--hsql"/></java>
     <java classname="daftar.UpgradeTest" fork="true" failonerror="true"><classpath><pathelement location="build/classes"/><pathelement location="build/test-classes"/><pathelement location="dist/lib/hsqldb.jar"/></classpath></java>
+    <java classname="daftar.DueRangeTest" fork="true" failonerror="true"><classpath><pathelement location="build/classes"/><pathelement location="build/test-classes"/><pathelement location="dist/lib/hsqldb.jar"/></classpath></java>
   </target>
 </project>

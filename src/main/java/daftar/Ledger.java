@@ -41,6 +41,15 @@ public final class Ledger implements AutoCloseable {
     public record Due(long customerId,long entryId,LocalDate date,long remaining){}
     /** Allocate active payments to oldest active debt first (FIFO). */
     public List<Due> due(LocalDate through){Set<Long> reversed=new HashSet<>();for(Entry e:state.entries)if(e.kind()==Kind.REVERSAL)reversed.add(e.reversesId());Map<Long,Long> payments=new HashMap<>();for(Entry e:state.entries)if(e.kind()==Kind.PAYMENT&&!reversed.contains(e.id()))payments.merge(e.customerId(),e.amount(),Long::sum);List<Due> out=new ArrayList<>();for(Entry e:state.entries.stream().filter(x->x.kind()==Kind.DEBT&&!reversed.contains(x.id())).sorted(order()).toList()){long available=payments.getOrDefault(e.customerId(),0L),used=Math.min(available,e.amount());payments.put(e.customerId(),available-used);long left=e.amount()-used;if(left>0&&e.due()!=null&&!e.due().isAfter(through))out.add(new Due(e.customerId(),e.id(),e.due(),left));}out.sort(Comparator.comparing(Due::date));return out;}
+    /** Ranges use the local calendar date. Upcoming ranges deliberately exclude overdue debts. */
+    public List<Due> dueForRange(LocalDate today,int range){
+        return switch(range){
+            case 0 -> due(today.minusDays(1));
+            case 1 -> due(today);
+            case 2,3 -> due(today.plusDays(range==2?7:30)).stream().filter(d->!d.date().isBefore(today)).toList();
+            default -> throw new IllegalArgumentException("فترة غير صالحة");
+        };
+    }
     public String shop(){return state.settings.getOrDefault("shop","متجري");}
     public void setShop(String shop)throws Exception{State s=state.copy();s.settings.put("shop",text(shop,120,true));commit(s);}
     public boolean initialized(){return state.settings.containsKey("hash");}

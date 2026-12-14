@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/**'
+      - 'dist/lib/**'
+      - 'assets/**'
+      - 'manifest.mf'
       - 'packaging/windows-3.1.3/**'
       - '.github/workflows/daftari-windows-313.yml'
 
@@ -27,6 +31,26 @@ jobs:
           distribution: temurin
           java-version: '21'
           architecture: x64
+      - name: Compile current source and run tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build/classes,build/test-classes,dist | Out-Null
+          $sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | ForEach-Object FullName)
+          & javac --release 17 -encoding UTF-8 -d build/classes @sources
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+          Copy-Item -Path src/main/resources/* -Destination build/classes -Recurse -Force
+          & jar --create --file dist/Daftar.jar --manifest manifest.mf -C build/classes .
+          if ($LASTEXITCODE -ne 0) { throw 'JAR build failed' }
+          $tests = @(Get-ChildItem src/test/java -Recurse -Filter *.java | ForEach-Object FullName)
+          & javac --release 17 -encoding UTF-8 -cp build/classes -d build/test-classes @tests
+          if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
+          $cp = 'build/classes;build/test-classes;dist/lib/hsqldb.jar'
+          foreach ($test in @('daftar.SelfTest','daftar.UpgradeTest','daftar.DueRangeTest')) {
+            if ($test -eq 'daftar.SelfTest') { & java -cp $cp $test --hsql } else { & java -cp $cp $test }
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }
+          }
+          Copy-Item dist/Daftar.jar packaging/windows-3.1.3/payload/Daftar.jar -Force
+          Copy-Item dist/lib/hsqldb.jar packaging/windows-3.1.3/payload/lib/hsqldb.jar -Force
       - name: Install Inno Setup
         run: |
           choco install innosetup -y --no-progress

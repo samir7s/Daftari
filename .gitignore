@@ -13,3 +13,7 @@
 *.data
 *.tmp
 /nbproject/private/
+
+/study-data/
+/study-demo-data/
+/nbproject/private/

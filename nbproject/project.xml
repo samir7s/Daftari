@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://www.netbeans.org/ns/project/1">
+ <type>org.netbeans.modules.ant.freeform</type>
+ <configuration>
+  <general-data xmlns="http://www.netbeans.org/ns/freeform-project/1">
+   <name>Daftari</name>
+   <folders>
+    <source-folder><label>Source Packages</label><type>java</type><location>src/main/java</location></source-folder>
+    <source-folder><label>Test Packages</label><type>java</type><location>src/test/java</location></source-folder>
+   </folders>
+   <ide-actions>
+    <action name="build"><target>jar</target></action>
+    <action name="clean"><target>clean</target></action>
+    <action name="rebuild"><target>rebuild</target></action>
+    <action name="run"><target>run</target></action>
+    <action name="test"><target>test</target></action>
+   </ide-actions>
+   <view>
+    <items>
+     <source-folder style="packages"><label>Source Packages</label><location>src/main/java</location></source-folder>
+     <source-folder style="packages"><label>Test Packages</label><location>src/test/java</location></source-folder>
+     <source-folder style="tree"><label>Resources</label><location>src/main/resources</location></source-folder>
+     <source-folder style="tree"><label>Database &amp; documentation</label><location>docs</location></source-folder>
+     <source-folder style="tree"><label>Windows packaging</label><location>packaging</location></source-folder>
+     <source-file><location>build.xml</location></source-file>
+    </items>
+    <context-menu>
+     <ide-action name="build"/><ide-action name="clean"/><ide-action name="rebuild"/><ide-action name="run"/><ide-action name="test"/>
+     <action><label>Run Demo Data</label><target>run-demo</target></action>
+    </context-menu>
+   </view>
+  </general-data>
+  <java-data xmlns="http://www.netbeans.org/ns/freeform-project-java/5">
+   <compilation-unit><package-root>src/main/java</package-root><classpath mode="compile">dist/lib/hsqldb.jar</classpath><built-to>build/classes</built-to><source-level>17</source-level></compilation-unit>
+   <compilation-unit><package-root>src/test/java</package-root><unit-tests/><classpath mode="compile">build/classes:dist/lib/hsqldb.jar</classpath><built-to>build/test-classes</built-to><source-level>17</source-level></compilation-unit>
+  </java-data>
+ </configuration>
+</project>

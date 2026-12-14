@@ -1,0 +1,71 @@
+Re-run: OpenJDK 21 / Linux / Ant
+Buildfile: /tmp/daftari_nb/Daftari-main/build.xml
+
+clean:
+
+compile:
+    [mkdir] Created dir: /tmp/daftari_nb/Daftari-main/build/classes
+    [javac] Compiling 12 source files to /tmp/daftari_nb/Daftari-main/build/classes
+     [copy] Copying 1 file to /tmp/daftari_nb/Daftari-main/build/classes
+
+test:
+    [mkdir] Created dir: /tmp/daftari_nb/Daftari-main/build/test-classes
+    [javac] Compiling 4 source files to /tmp/daftari_nb/Daftari-main/build/test-classes
+     [java] PASS T01 add customer
+     [java] PASS T02 empty name
+     [java] PASS T03 debt 50000
+     [java] PASS T04 payment 20000
+     [java] PASS T05 reject 40000 payment
+     [java] PASS T06 invalid amounts
+     [java] PASS T07 reopen persisted data
+     [java] PASS T08 search
+     [java] PASS T09 correction retained and duplicate rejected
+     [java] PASS FR08 password setup and change
+     [java] PASS T10 restore valid backup and safety copy
+     [java] PASS T11 corrupted backup rejected
+     [java] PASS FR06 totals reconcile
+     [java] PASS due dates FIFO and reversal
+     [java] PASS FR09 archive only settled account
+     [java] PASS edit customer and shop
+     [java] PASS backdated payment cannot create negative historical balance
+     [java] PASS atomic commit on simulated save failure
+     [java]   search ms: 1
+     [java] PASS NFR05 search 1000 customers
+     [java] PASS DB20 closed database reopen via Store.open
+     [java] PASS DB21 migrate original snapshot to relational storage
+     [java] PASS DB22 database foreign key rejects orphan
+     [java] TOTAL PASS 22 / 22 | backend: HSQLDB
+     [java] PASS V3-01 first-run protection choice
+     [java] PASS V3-02 optional PIN activation and validation
+     [java] PASS V3-03 PIN change requires current PIN
+     [java] PASS V3-04 disable requires PIN and persists
+     [java] PASS V3-05 create and list independent notebooks
+     [java] PASS V3-06 same names and IDs isolated
+     [java] PASS V3-07 customer deletion protects outstanding debts
+     [java] PASS V3-08 empty account is actually deleted
+     [java] PASS V3-09 settled account with history archived
+     [java] PASS V3-10 notebook rename and backup scope
+     [java] PASS V3-11 reopening retains notebook data
+     [java] PASS V3-12 delete notebook moves it to recovery
+     [java] PASS V3-13 import backup creates a separate notebook
+     [java] TOTAL V3 PASS 13 / 13
+
+compile:
+
+jar:
+      [jar] Building jar: /tmp/daftari_nb/Daftari-main/dist/Daftar.jar
+
+BUILD SUCCESSFUL
+Total time: 5 seconds
+
+GUI PASS welcome -> create PIN
+GUI PASS login
+GUI PASS main search button filters customers
+GUI PASS switch notebook through combo
+GUI TOTAL PASS 4/4
+=== flow-existing.log ===
+PASS: existing book opens directly
+=== flow-fresh.log ===
+PASS: welcome -> empty home -> cancel -> create -> main app
+=== flow-pin.log ===
+PASS: welcome -> empty home -> cancel -> create -> main app
